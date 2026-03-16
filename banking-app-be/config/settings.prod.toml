@@ -1,0 +1,29 @@
+[database]
+url = "postgres://banking_user:CHANGE_THIS_PASSWORD@db:5432/banking_db"
+
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[jwt]
+secret = "CHANGE_THIS_TO_A_STRONG_SECRET_IN_PRODUCTION"
+expiration_hours = 24
+
+[email]
+smtp_server = "smtp.gmail.com"
+smtp_port = 587
+username = "your-email@gmail.com"
+password = "your-app-password"
+
+[logging]
+level = "warn"
+
+[kafka]
+brokers = "kafka:9092"
+
+[security]
+bcrypt_cost = 12
+
+[webauthn]
+rp_id = "yourdomain.com"
+rp_origin = "https://yourdomain.com"

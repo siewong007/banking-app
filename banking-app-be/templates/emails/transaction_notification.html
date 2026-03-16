@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        .transaction-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .transaction-details {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #059669;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .transaction-type {
+            color: #374151;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+        }
+        .reference {
+            background-color: #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .security-notice {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #6b7280;
+            text-align: center;
+        }
+        .alert-deposit { color: #059669; }
+        .alert-withdrawal { color: #dc2626; }
+        .alert-transfer { color: #7c3aed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏦 Banking System</div>
+            <div class="transaction-icon">
+                {% if transaction_type == "deposit" %}💰{% elif transaction_type == "withdrawal" %}💸{% else %}🔄{% endif %}
+            </div>
+            <h1>Transaction Notification</h1>
+        </div>
+
+        <p>Hi {{ user_name }},</p>
+
+        <p>This is to notify you of a recent transaction on your account.</p>
+
+        <div class="transaction-details">
+            <h3 style="margin-top: 0; text-align: center;">Transaction Details</h3>
+
+            <div class="amount {% if transaction_type == "deposit" %}alert-deposit{% elif transaction_type == "withdrawal" %}alert-withdrawal{% else %}alert-transfer{% endif %}">
+                {% if transaction_type == "deposit" %}+{% elif transaction_type == "withdrawal" %}-{% endif %}{{ amount }}
+            </div>
+
+            <div class="transaction-type">
+                {{ transaction_type|title }}
+            </div>
+
+            <div class="reference">
+                Reference: {{ reference }}
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="https://app.banking-system.com/transactions" class="cta-button">View Transaction Details</a>
+        </div>
+
+        <div class="security-notice">
+            <strong>🔔 Transaction Alert:</strong>
+            <p>If you didn't authorize this transaction, please contact our fraud prevention team immediately at security@banking-system.com or call our 24/7 hotline.</p>
+        </div>
+
+        <h3>Transaction Summary:</h3>
+        <ul>
+            <li><strong>Type:</strong> {{ transaction_type|title }}</li>
+            <li><strong>Amount:</strong> {{ amount }}</li>
+            <li><strong>Reference:</strong> {{ reference }}</li>
+            <li><strong>Date:</strong> Transaction completed</li>
+        </ul>
+
+        <p>You can view your complete transaction history and account balance in your Banking System account.</p>
+
+        <p>If you have any questions about this transaction, please contact our customer support team.</p>
+
+        <p>Thank you for banking with us!</p>
+
+        <p>Best regards,<br>The Banking System Team</p>
+
+        <div class="footer">
+            <p>This is an automated security notification. Transaction alerts help protect your account.</p>
+            <p>For account security questions, contact us at security@banking-system.com</p>
+            <p>&copy; 2025 Banking System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

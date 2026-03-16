@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your New Bank Account is Ready</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .account-details {
+            background-color: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .account-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f172a;
+            text-align: center;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .account-type {
+            color: #374151;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #059669;
+            color: #ffffff;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .security-notice {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏦 Banking System</div>
+            <div class="success-icon">✅</div>
+            <h1>Your New Account is Ready!</h1>
+        </div>
+
+        <p>Hi {{ user_name }},</p>
+
+        <p>Great news! Your new {{ account_type }} account has been successfully created and is now active.</p>
+
+        <div class="account-details">
+            <h3 style="margin-top: 0; color: #0ea5e9;">Account Details</h3>
+            <div class="account-number">{{ account_number }}</div>
+            <div class="account-type">Account Type: {{ account_type }}</div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="https://app.banking-system.com/accounts" class="cta-button">View Your Account</a>
+        </div>
+
+        <div class="security-notice">
+            <strong>🔒 Security Reminder:</strong>
+            <p>Your account number is sensitive information. Never share it with unauthorized individuals. Our banking app provides secure access to all your account details.</p>
+        </div>
+
+        <h3>What you can do now:</h3>
+        <ul>
+            <li>💰 Check your account balance</li>
+            <li>📱 Download our mobile banking app</li>
+            <li>🔄 Transfer money between accounts</li>
+            <li>📊 View transaction history</li>
+            <li>⚙️ Set up account preferences</li>
+        </ul>
+
+        <p>For your security, we recommend setting up additional authentication methods and reviewing your account settings.</p>
+
+        <p>If you have any questions about your new account, please don't hesitate to contact our support team.</p>
+
+        <p>Welcome to the Banking System family!</p>
+
+        <p>Best regards,<br>The Banking System Team</p>
+
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>For support, visit our help center or contact us at support@banking-system.com</p>
+            <p>&copy; 2025 Banking System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

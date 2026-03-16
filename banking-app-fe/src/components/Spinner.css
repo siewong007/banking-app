@@ -1,0 +1,255 @@
+/* Spinner - Lando Norris inspired fade-in animation */
+
+/* Animation variables matching landonorris.com */
+:root {
+  --spinner-duration: 0.75s;
+  --spinner-easing: cubic-bezier(0.65, 0.05, 0, 1);
+}
+
+/* Full screen overlay */
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+
+  /* Fade-in animation */
+  animation: spinnerFadeIn var(--spinner-duration) var(--spinner-easing) forwards;
+}
+
+.spinner-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-6);
+
+  /* Delayed fade-in for content */
+  opacity: 0;
+  animation: contentFadeIn var(--spinner-duration) var(--spinner-easing) 0.1s forwards;
+}
+
+/* Spinner wrapper - different sizes */
+.spinner-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner-wrapper.spinner-small {
+  width: 40px;
+  height: 40px;
+}
+
+.spinner-wrapper.spinner-medium {
+  width: 80px;
+  height: 80px;
+}
+
+.spinner-wrapper.spinner-large {
+  width: 120px;
+  height: 120px;
+}
+
+/* Bank icon container */
+.spinner-bank-icon {
+  width: 100%;
+  height: 100%;
+  position: relative;
+
+  /* Subtle pulse animation */
+  animation: iconPulse 2s var(--spinner-easing) infinite;
+}
+
+.spinner-bank-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Bank icon parts */
+.bank-icon {
+  transform-origin: center;
+
+  /* Gentle breathing animation */
+  animation: iconBreathe 3s ease-in-out infinite;
+}
+
+.bank-roof {
+  fill: var(--color-accent-primary);
+  stroke: var(--color-accent-primary);
+  stroke-width: 1;
+}
+
+.bank-pillar {
+  fill: var(--color-text-primary);
+  opacity: 0.9;
+}
+
+.bank-base {
+  fill: var(--color-accent-primary);
+}
+
+.bank-foundation {
+  fill: var(--color-text-primary);
+  opacity: 0.7;
+}
+
+/* Rotating circle indicator */
+.spinner-circle {
+  stroke: var(--color-accent-primary);
+  stroke-linecap: round;
+  transform-origin: center;
+
+  /* Smooth rotation */
+  animation: circleRotate 1.5s linear infinite;
+}
+
+/* Spinner message */
+.spinner-message {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  letter-spacing: 0.02em;
+
+  /* Delayed fade-in */
+  opacity: 0;
+  animation: messageFadeIn var(--spinner-duration) var(--spinner-easing) 0.2s forwards;
+}
+
+/* Keyframe Animations */
+
+/* Lando Norris inspired fade-in */
+@keyframes spinnerFadeIn {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+@keyframes contentFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes messageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Icon animations */
+@keyframes iconPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes iconBreathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes circleRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Loading container variant (for inline use) */
+.loading-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-primary);
+
+  /* Fade-in animation */
+  animation: spinnerFadeIn var(--spinner-duration) var(--spinner-easing) forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .spinner-wrapper.spinner-large {
+    width: 100px;
+    height: 100px;
+  }
+
+  .spinner-wrapper.spinner-medium {
+    width: 60px;
+    height: 60px;
+  }
+
+  .spinner-message {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* Accessibility - Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .spinner-overlay,
+  .spinner-content,
+  .spinner-bank-icon,
+  .bank-icon,
+  .spinner-circle,
+  .spinner-message,
+  .loading-container {
+    animation: none;
+  }
+
+  .spinner-overlay,
+  .spinner-content,
+  .spinner-message {
+    opacity: 1;
+    transform: none;
+  }
+
+  .spinner-circle {
+    animation: circleRotateReduced 2s linear infinite;
+  }
+
+  @keyframes circleRotateReduced {
+    0% {
+      stroke-dashoffset: 75;
+    }
+    50% {
+      stroke-dashoffset: 200;
+    }
+    100% {
+      stroke-dashoffset: 75;
+    }
+  }
+}

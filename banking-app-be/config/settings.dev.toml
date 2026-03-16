@@ -1,0 +1,25 @@
+[database]
+url = "postgres://banking_user:banking_password@localhost:5432/banking_db"
+
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[jwt]
+secret = 794165924e19a3f0bef296c8eb96ba1b
+expiration_hours = 24
+
+[email]
+smtp_server = "smtp.gmail.com"
+smtp_port = 587
+username = "dev-email@gmail.com"
+password = "dev-password"
+
+[logging]
+level = "debug"
+
+[kafka]
+brokers = "localhost:9092"
+
+[security]
+bcrypt_cost = 8

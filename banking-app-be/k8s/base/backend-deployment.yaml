@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: banking-system
+  labels:
+    app: banking-backend
+spec:
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http
+  selector:
+    app: banking-backend
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-backend
+  namespace: banking-system
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: banking-backend
+  template:
+    metadata:
+      labels:
+        app: banking-backend
+    spec:
+      containers:
+        - name: banking-backend
+          image: banking-system-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            # Database configuration
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: postgres-password
+            - name: POSTGRES_HOST
+              value: "postgres-service"
+            - name: POSTGRES_PORT
+              value: "5432"
+
+            # Redis configuration
+            - name: REDIS_URL
+              value: "redis://redis-service:6379"
+
+            # Application configuration
+            - name: RUST_LOG
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: RUST_LOG
+            - name: RUN_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: RUN_MODE
+
+            # JWT configuration
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: jwt-secret
+            - name: BANKING_JWT__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: jwt-secret
+
+            # WebAuthn configuration
+            - name: BANKING_WEBAUTHN__RP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: webauthn-config
+                  key: rp-id
+            - name: BANKING_WEBAUTHN__RP_ORIGIN
+              valueFrom:
+                secretKeyRef:
+                  name: webauthn-config
+                  key: rp-origin
+
+            # Email configuration (optional)
+            - name: BANKING_EMAIL__SMTP_SERVER
+              value: "smtp.gmail.com"
+            - name: BANKING_EMAIL__SMTP_PORT
+              value: "587"
+            - name: BANKING_EMAIL__USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: smtp-username
+                  optional: true
+            - name: BANKING_EMAIL__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: smtp-password
+                  optional: true
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      # Security context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
