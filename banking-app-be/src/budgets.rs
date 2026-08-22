@@ -788,3 +788,101 @@ pub async fn get_budget_summary(
         ),
     }
 }
+
+
+// Get periods for a budget
+pub async fn get_budget_periods(
+    State(pool): State<DbPool>,
+    Path(id): Path<i64>,
+) -> impl IntoResponse {
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<Vec<BudgetPeriod>> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    match budget_periods::table
+        .filter(budget_periods::budget_id.eq(id))
+        .order(budget_periods::period_start.desc())
+        .load::<BudgetPeriod>(&mut conn)
+    {
+        Ok(periods) => (
+            StatusCode::OK,
+            Json(ApiResponse {
+                success: true,
+                data: Some(periods),
+                message: "Budget periods retrieved successfully".to_string(),
+            }),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to retrieve budget periods: {}", e),
+            }),
+        ),
+    }
+}
+
+// Get spending breakdown for a budget
+pub async fn get_budget_spending(
+    State(pool): State<DbPool>,
+    Path(id): Path<i64>,
+) -> impl IntoResponse {
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<serde_json::Value> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    match budget_periods::table
+        .filter(budget_periods::budget_id.eq(id))
+        .order(budget_periods::period_start.desc())
+        .load::<BudgetPeriod>(&mut conn)
+    {
+        Ok(periods) => {
+            let total_budgeted: BigDecimal = periods.iter().map(|p| p.budgeted_amount.clone()).sum();
+            let total_actual: BigDecimal = periods.iter().map(|p| p.actual_amount.clone()).sum();
+            let total_rollover: BigDecimal = periods.iter().map(|p| p.rollover_amount.clone()).sum();
+            (
+                StatusCode::OK,
+                Json(ApiResponse {
+                    success: true,
+                    data: Some(serde_json::json!({
+                        "total_budgeted": total_budgeted.to_string(),
+                        "total_actual": total_actual.to_string(),
+                        "total_rollover": total_rollover.to_string(),
+                        "remaining": (total_budgeted - total_actual).to_string(),
+                        "periods_count": periods.len(),
+                    })),
+                    message: "Budget spending retrieved successfully".to_string(),
+                }),
+            )
+        }
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to retrieve budget spending: {}", e),
+            }),
+        ),
+    }
+}

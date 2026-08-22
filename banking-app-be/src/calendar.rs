@@ -26,3 +26,7 @@ pub async fn delete_event(State(_pool): State<DbPool>, Path(_id): Path<i64>) -> 
 pub async fn get_calendar_summary(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
     (StatusCode::OK, Json(ApiResponse::<serde_json::Value> { success: true, data: Some(serde_json::json!({"upcoming_bills": 0, "upcoming_income": 0})), message: "Summary endpoint".to_string() }))
 }
+
+pub async fn get_upcoming_events(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
+    (StatusCode::OK, Json(ApiResponse::<Vec<()>> { success: true, data: Some(vec![]), message: "Upcoming events endpoint".to_string() }))
+}

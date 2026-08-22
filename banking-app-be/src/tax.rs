@@ -32,3 +32,7 @@ pub async fn get_tax_summary(State(_pool): State<DbPool>, Path(_year): Path<i32>
 pub async fn get_tax_estimate(State(_pool): State<DbPool>, Path(_year): Path<i32>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
     (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
 }
+
+pub async fn add_deduction(State(pool): State<DbPool>, headers: axum::http::HeaderMap, payload: Json<serde_json::Value>) -> impl IntoResponse {
+    create_deduction(State(pool), headers, payload).await
+}

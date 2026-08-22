@@ -41,3 +41,13 @@ pub async fn get_dividends(State(_pool): State<DbPool>, _headers: axum::http::He
 pub async fn record_dividend(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap, Json(_p): Json<serde_json::Value>) -> impl IntoResponse {
     (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
 }
+
+pub async fn get_portfolio_summary(State(pool): State<DbPool>, headers: axum::http::HeaderMap) -> impl IntoResponse {
+    get_portfolio(State(pool), headers).await
+}
+pub async fn get_allocation_targets(State(pool): State<DbPool>, headers: axum::http::HeaderMap) -> impl IntoResponse {
+    get_allocation(State(pool), headers).await
+}
+pub async fn update_allocation_targets(State(pool): State<DbPool>, headers: axum::http::HeaderMap, payload: Json<serde_json::Value>) -> impl IntoResponse {
+    set_allocation_targets(State(pool), headers, payload).await
+}

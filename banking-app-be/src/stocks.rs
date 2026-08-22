@@ -47,8 +47,8 @@ pub struct ApiResponse<T> {
 
 // Mock stock data generator (replace with real API integration)
 fn generate_mock_stock_data(symbol: &str) -> StockQuote {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
 
     let base_price = match symbol {
         "AAPL" => 175.0,
@@ -62,7 +62,7 @@ fn generate_mock_stock_data(symbol: &str) -> StockQuote {
         _ => 100.0,
     };
 
-    let change_percent = rng.gen_range(-5.0..5.0);
+    let change_percent = rng.random_range(-5.0..5.0);
     let change = base_price * (change_percent / 100.0);
     let price = base_price + change;
 
@@ -84,9 +84,9 @@ fn generate_mock_stock_data(symbol: &str) -> StockQuote {
         price,
         change,
         change_percent,
-        volume: rng.gen_range(1_000_000..100_000_000),
-        market_cap: Some(rng.gen_range(100_000_000_000..3_000_000_000_000)),
-        pe_ratio: Some(rng.gen_range(10.0..50.0)),
+        volume: rng.random_range(1_000_000..100_000_000),
+        market_cap: Some(rng.random_range(100_000_000_000..3_000_000_000_000)),
+        pe_ratio: Some(rng.random_range(10.0..50.0)),
         week_52_high: Some(price * 1.2),
         week_52_low: Some(price * 0.8),
         timestamp: chrono::Utc::now().timestamp(),
@@ -208,33 +208,33 @@ pub async fn get_market_overview(
 ) -> Result<Json<ApiResponse<serde_json::Value>>, (StatusCode, Json<ApiResponse<serde_json::Value>>)> {
     info!("Fetching market overview");
 
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
 
     let overview = serde_json::json!({
         "indices": {
             "SP500": {
-                "value": 4500.0 + rng.gen_range(-100.0..100.0),
-                "change": rng.gen_range(-2.0..2.0),
-                "change_percent": rng.gen_range(-1.5..1.5),
+                "value": 4500.0 + rng.random_range(-100.0..100.0),
+                "change": rng.random_range(-2.0..2.0),
+                "change_percent": rng.random_range(-1.5..1.5),
             },
             "NASDAQ": {
-                "value": 14000.0 + rng.gen_range(-200.0..200.0),
-                "change": rng.gen_range(-3.0..3.0),
-                "change_percent": rng.gen_range(-2.0..2.0),
+                "value": 14000.0 + rng.random_range(-200.0..200.0),
+                "change": rng.random_range(-3.0..3.0),
+                "change_percent": rng.random_range(-2.0..2.0),
             },
             "DOW": {
-                "value": 35000.0 + rng.gen_range(-300.0..300.0),
-                "change": rng.gen_range(-2.5..2.5),
-                "change_percent": rng.gen_range(-1.0..1.0),
+                "value": 35000.0 + rng.random_range(-300.0..300.0),
+                "change": rng.random_range(-2.5..2.5),
+                "change_percent": rng.random_range(-1.0..1.0),
             },
         },
         "sectors": {
-            "technology": { "change_percent": rng.gen_range(-3.0..3.0) },
-            "healthcare": { "change_percent": rng.gen_range(-2.0..2.0) },
-            "finance": { "change_percent": rng.gen_range(-2.5..2.5) },
-            "energy": { "change_percent": rng.gen_range(-4.0..4.0) },
-            "consumer": { "change_percent": rng.gen_range(-2.0..2.0) },
+            "technology": { "change_percent": rng.random_range(-3.0..3.0) },
+            "healthcare": { "change_percent": rng.random_range(-2.0..2.0) },
+            "finance": { "change_percent": rng.random_range(-2.5..2.5) },
+            "energy": { "change_percent": rng.random_range(-4.0..4.0) },
+            "consumer": { "change_percent": rng.random_range(-2.0..2.0) },
         },
         "trending": ["AAPL", "TSLA", "NVDA", "META"],
         "timestamp": chrono::Utc::now().timestamp(),
@@ -400,7 +400,7 @@ pub async fn buy_stock(
         // Get and verify account
         let account: (i64, i64, BigDecimal, bool) = accounts::table
             .filter(accounts::id.eq(req.account_id))
-            .filter(accounts::user_id.eq(claims.sub.parse::<i64>().unwrap()))
+            .filter(accounts::user_id.eq(claims.sub))
             .select((accounts::id, accounts::user_id, accounts::balance, accounts::is_active))
             .first(conn)?;
 
@@ -451,7 +451,7 @@ pub async fn buy_stock(
         } else {
             // Create new holding
             let new_holding = NewStockHolding {
-                user_id: claims.sub.parse::<i64>().unwrap(),
+                user_id: claims.sub,
                 account_id: req.account_id,
                 symbol: req.symbol.to_uppercase(),
                 company_name: stock_quote.name.clone(),
@@ -468,7 +468,7 @@ pub async fn buy_stock(
 
         // Create stock transaction record
         let stock_tx = NewStockTransaction {
-            user_id: claims.sub.parse::<i64>().unwrap(),
+            user_id: claims.sub,
             account_id: req.account_id,
             holding_id: Some(holding_id),
             transaction_type: "BUY".to_string(),
@@ -536,16 +536,7 @@ pub async fn get_portfolio(
         )
     })?;
 
-    let user_id = claims.sub.parse::<i64>().map_err(|_| {
-        (
-            StatusCode::UNAUTHORIZED,
-            Json(ApiResponse {
-                success: false,
-                data: None,
-                message: "Invalid user ID".to_string(),
-            }),
-        )
-    })?;
+    let user_id = claims.sub;
 
     let holdings: Vec<(String, String, BigDecimal, BigDecimal, BigDecimal)> = stock_holdings::table
         .filter(stock_holdings::user_id.eq(user_id))

@@ -103,7 +103,8 @@ pub async fn get_enhanced_system_health(
         .get()
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
-    let db_status = match conn.execute("SELECT 1") {
+    use diesel::connection::SimpleConnection;
+    let db_status = match conn.batch_execute("SELECT 1") {
         Ok(_) => ComponentStatus::Up,
         Err(_) => ComponentStatus::Down,
     };
@@ -112,35 +113,35 @@ pub async fn get_enhanced_system_health(
     // Get system metrics
     let total_users: i64 = users::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     let active_users: i64 = users::table
         .filter(users::is_active.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     let verified_users: i64 = users::table
         .filter(users::is_verified.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     let total_accounts: i64 = accounts::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     let active_accounts: i64 = accounts::table
         .filter(accounts::is_active.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     let total_transactions: i64 = transactions::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     // Calculate transactions today
@@ -149,7 +150,7 @@ pub async fn get_enhanced_system_health(
         transactions::table
             .filter(transactions::created_at.ge(start))
             .count()
-            .get_result(&conn)
+            .get_result(&mut conn)
             .unwrap_or(0)
     } else {
         0
@@ -160,7 +161,7 @@ pub async fn get_enhanced_system_health(
     let transactions_last_hour: i64 = transactions::table
         .filter(transactions::created_at.ge(one_hour_ago.naive_utc()))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .unwrap_or(0);
 
     // Component health checks

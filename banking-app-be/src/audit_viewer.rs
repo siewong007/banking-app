@@ -184,7 +184,7 @@ pub async fn get_enhanced_audit_logs(
     // Get total count
     let total: i64 = count_query
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get audit logs
@@ -192,7 +192,7 @@ pub async fn get_enhanced_audit_logs(
         .order(audit_logs::created_at.desc())
         .limit(page_size)
         .offset(offset)
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Enhance audit logs with user information
@@ -201,7 +201,7 @@ pub async fn get_enhanced_audit_logs(
         let user_info = if let Some(ref uid) = log.user_id {
             users::table
                 .find(uid)
-                .first::<User>(&conn)
+                .first::<User>(&mut conn)
                 .ok()
                 .map(|u| UserInfo {
                     id: u.id.clone(),
@@ -374,7 +374,7 @@ pub async fn get_audit_analytics(
     let all_logs: Vec<AuditLog> = audit_logs::table
         .order(audit_logs::created_at.desc())
         .limit(1000) // Limit for performance
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Action distribution
@@ -413,7 +413,7 @@ pub async fn get_audit_analytics(
 
     let mut top_users = Vec::new();
     for (user_id, count) in user_activity.iter().take(10) {
-        if let Ok(user) = users::table.find(user_id).first::<User>(&conn) {
+        if let Ok(user) = users::table.find(user_id).first::<User>(&mut conn) {
             top_users.push(UserActivitySummary {
                 user_id: user.id.clone(),
                 user_email: user.email.clone(),

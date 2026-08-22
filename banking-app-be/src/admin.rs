@@ -68,7 +68,7 @@ pub async fn check_permission(
     // Get user's roles
     let user_role_records: Vec<UserRole> = user_roles::table
         .filter(user_roles::user_id.eq(user_id))
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| e.to_string())?;
 
     if user_role_records.is_empty() {
@@ -82,7 +82,7 @@ pub async fn check_permission(
         .inner_join(role_permissions::table.on(permissions::id.eq(role_permissions::permission_id)))
         .filter(role_permissions::role_id.eq_any(&role_ids))
         .select(permissions::all_columns)
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| e.to_string())?;
 
     // Check if user has the required permission
@@ -140,7 +140,7 @@ pub async fn get_users(
 
     let total: i64 = count_query
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get users
@@ -148,7 +148,7 @@ pub async fn get_users(
         .order(users::created_at.desc())
         .limit(page_size)
         .offset(offset)
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get roles and permissions for each user
@@ -156,14 +156,14 @@ pub async fn get_users(
     for user in users_list {
         let user_role_records: Vec<UserRole> = user_roles::table
             .filter(user_roles::user_id.eq(&user.id))
-            .load(&conn)
+            .load(&mut conn)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
         let role_ids: Vec<i64> = user_role_records.iter().map(|ur| ur.role_id).collect();
 
         let roles_list: Vec<Role> = roles::table
             .filter(roles::id.eq_any(&role_ids))
-            .load(&conn)
+            .load(&mut conn)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
         let perms: Vec<Permission> = if !role_ids.is_empty() {
@@ -172,7 +172,7 @@ pub async fn get_users(
                 .filter(role_permissions::role_id.eq_any(&role_ids))
                 .select(permissions::all_columns)
                 .distinct()
-                .load(&conn)
+                .load(&mut conn)
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
         } else {
             Vec::new()
@@ -219,19 +219,19 @@ pub async fn get_user_by_id(
 
     let user: User = users::table
         .find(&user_id)
-        .first(&conn)
+        .first(&mut conn)
         .map_err(|_| (StatusCode::NOT_FOUND, "User not found".to_string()))?;
 
     let user_role_records: Vec<UserRole> = user_roles::table
         .filter(user_roles::user_id.eq(&user.id))
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let role_ids: Vec<i64> = user_role_records.iter().map(|ur| ur.role_id).collect();
 
     let roles_list: Vec<Role> = roles::table
         .filter(roles::id.eq_any(&role_ids))
-        .load(&conn)
+        .load(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let perms: Vec<Permission> = if !role_ids.is_empty() {
@@ -240,7 +240,7 @@ pub async fn get_user_by_id(
             .filter(role_permissions::role_id.eq_any(&role_ids))
             .select(permissions::all_columns)
             .distinct()
-            .load(&conn)
+            .load(&mut conn)
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
     } else {
         Vec::new()
@@ -432,37 +432,37 @@ pub async fn get_statistics(
     // Get user statistics
     let total_users: i64 = users::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let active_users: i64 = users::table
         .filter(users::is_active.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let verified_users: i64 = users::table
         .filter(users::is_verified.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get account statistics
     let total_accounts: i64 = accounts::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let active_accounts: i64 = accounts::table
         .filter(accounts::is_active.eq(true))
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get transaction statistics
     let total_transactions: i64 = transactions::table
         .count()
-        .get_result(&conn)
+        .get_result(&mut conn)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get today's transaction count (simplified - count all for now)
@@ -471,7 +471,7 @@ pub async fn get_statistics(
     // Get total balance sum (this might be expensive on large datasets)
     let total_balance: Option<BigDecimal> = accounts::table
         .select(diesel::dsl::sum(accounts::balance))
-        .first(&conn)
+        .first(&mut conn)
         .ok()
         .flatten();
 

@@ -347,7 +347,7 @@ pub async fn register_finish(
         })?;
 
     // Step 5: Store the PUBLIC key in database (private key never leaves device)
-    let cred_id_bytes = passkey.cred_id().0.clone();
+    let cred_id_bytes = passkey.cred_id().as_ref().to_vec();
     let new_passkey = NewPasskey {
         user_id: challenge.user_id.clone(),
         credential_id: general_purpose::STANDARD.encode(&cred_id_bytes),
@@ -656,7 +656,7 @@ pub async fn authenticate_finish(
 
     // Step 5: Update passkey usage counter and last used timestamp
     // Counter prevents replay attacks
-    let cred_id_bytes = auth_result.cred_id().0.clone();
+    let cred_id_bytes = auth_result.cred_id().as_ref().to_vec();
     let credential_id = general_purpose::STANDARD.encode(&cred_id_bytes);
 
     let updated_rows = diesel::update(

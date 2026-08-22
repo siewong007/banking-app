@@ -621,3 +621,187 @@ pub async fn delete_recurring_transaction(
         ),
     }
 }
+
+
+// Mark a bill as paid for the current period
+pub async fn mark_bill_paid(
+    State(pool): State<DbPool>,
+    Path(id): Path<i64>,
+    headers: axum::http::HeaderMap,
+) -> impl IntoResponse {
+    let user_id: i64 = match headers
+        .get("x-user-id")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.parse().ok())
+    {
+        Some(id) => id,
+        None => {
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(ApiResponse::<BillPayment> {
+                    success: false,
+                    data: None,
+                    message: "User ID not found".to_string(),
+                }),
+            );
+        }
+    };
+
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<BillPayment> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    // Verify ownership before recording payment
+    let bill = match bills::table
+        .filter(bills::id.eq(id))
+        .filter(bills::user_id.eq(user_id))
+        .first::<Bill>(&mut conn)
+    {
+        Ok(b) => b,
+        Err(diesel::result::Error::NotFound) => {
+            return (
+                StatusCode::NOT_FOUND,
+                Json(ApiResponse::<BillPayment> {
+                    success: false,
+                    data: None,
+                    message: "Bill not found".to_string(),
+                }),
+            );
+        }
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<BillPayment> {
+                    success: false,
+                    data: None,
+                    message: format!("Failed to retrieve bill: {}", e),
+                }),
+            );
+        }
+    };
+
+    let new_payment = NewBillPayment {
+        bill_id: bill.id,
+        transaction_id: None,
+        due_date: bill.next_due_date,
+        amount_due: bill.amount.clone(),
+        amount_paid: Some(bill.amount.clone()),
+        paid_date: Some(Utc::now().date_naive()),
+        status: "paid".to_string(),
+        payment_method: None,
+        confirmation_number: None,
+        notes: None,
+    };
+
+    match diesel::insert_into(bill_payments::table)
+        .values(&new_payment)
+        .get_result::<BillPayment>(&mut conn)
+    {
+        Ok(payment) => (
+            StatusCode::CREATED,
+            Json(ApiResponse {
+                success: true,
+                data: Some(payment),
+                message: "Bill marked as paid".to_string(),
+            }),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to record payment: {}", e),
+            }),
+        ),
+    }
+}
+
+// Get payment history for a bill
+pub async fn get_bill_payments(
+    State(pool): State<DbPool>,
+    Path(id): Path<i64>,
+    headers: axum::http::HeaderMap,
+) -> impl IntoResponse {
+    let user_id: i64 = match headers
+        .get("x-user-id")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.parse().ok())
+    {
+        Some(id) => id,
+        None => {
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(ApiResponse::<Vec<BillPayment>> {
+                    success: false,
+                    data: None,
+                    message: "User ID not found".to_string(),
+                }),
+            );
+        }
+    };
+
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<Vec<BillPayment>> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    // Verify ownership before listing payments
+    let owns = bills::table
+        .filter(bills::id.eq(id))
+        .filter(bills::user_id.eq(user_id))
+        .select(bills::id)
+        .first::<i64>(&mut conn);
+
+    if owns.is_err() {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(ApiResponse::<Vec<BillPayment>> {
+                success: false,
+                data: None,
+                message: "Bill not found".to_string(),
+            }),
+        );
+    }
+
+    match bill_payments::table
+        .filter(bill_payments::bill_id.eq(id))
+        .order(bill_payments::due_date.desc())
+        .load::<BillPayment>(&mut conn)
+    {
+        Ok(payments) => (
+            StatusCode::OK,
+            Json(ApiResponse {
+                success: true,
+                data: Some(payments),
+                message: "Payments retrieved successfully".to_string(),
+            }),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to retrieve payments: {}", e),
+            }),
+        ),
+    }
+}

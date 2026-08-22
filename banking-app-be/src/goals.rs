@@ -669,3 +669,47 @@ pub async fn add_milestone(
         }),
     )
 }
+
+
+// Get milestones for a goal
+pub async fn get_goal_milestones(
+    State(pool): State<DbPool>,
+    Path(id): Path<i64>,
+) -> impl IntoResponse {
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<Vec<GoalMilestone>> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    match goal_milestones::table
+        .filter(goal_milestones::goal_id.eq(id))
+        .order(goal_milestones::created_at.asc())
+        .load::<GoalMilestone>(&mut conn)
+    {
+        Ok(milestones) => (
+            StatusCode::OK,
+            Json(ApiResponse {
+                success: true,
+                data: Some(milestones),
+                message: "Milestones retrieved successfully".to_string(),
+            }),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to retrieve milestones: {}", e),
+            }),
+        ),
+    }
+}

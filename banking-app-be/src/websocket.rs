@@ -192,7 +192,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<WsState>, user_claims: Opti
     };
 
     if let Ok(msg) = serde_json::to_string(&welcome) {
-        if sender.send(Message::Text(msg)).await.is_err() {
+        if sender.send(Message::Text(msg.into())).await.is_err() {
             error!("Failed to send welcome message");
             return;
         }
@@ -242,7 +242,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<WsState>, user_claims: Opti
             if should_send {
                 match serde_json::to_string(&msg) {
                     Ok(json) => {
-                        if sender.send(Message::Text(json)).await.is_err() {
+                        if sender.send(Message::Text(json.into())).await.is_err() {
                             break;
                         }
                     }

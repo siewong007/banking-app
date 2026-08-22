@@ -1,7 +1,6 @@
 // JWT Authentication Middleware for Axum
 
 use axum::{
-    async_trait,
     body::Body,
     extract::FromRequestParts,
     http::{request::Parts, Request, StatusCode},
@@ -51,7 +50,6 @@ pub async fn auth_middleware(
 // Extractor for authenticated user
 pub struct AuthUser(pub Claims);
 
-#[async_trait]
 impl<S> FromRequestParts<S> for AuthUser
 where
     S: Send + Sync,

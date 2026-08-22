@@ -691,3 +691,47 @@ pub async fn delete_merchant_mapping(
         ),
     }
 }
+
+
+// Get categories assigned to a transaction
+pub async fn get_transaction_categories(
+    State(pool): State<DbPool>,
+    Path(transaction_id): Path<i64>,
+) -> impl IntoResponse {
+    let mut conn = match pool.get() {
+        Ok(conn) => conn,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ApiResponse::<Vec<TransactionCategory>> {
+                    success: false,
+                    data: None,
+                    message: format!("Database connection error: {}", e),
+                }),
+            );
+        }
+    };
+
+    match transaction_categories::table
+        .filter(transaction_categories::transaction_id.eq(transaction_id))
+        .order(transaction_categories::created_at.desc())
+        .load::<TransactionCategory>(&mut conn)
+    {
+        Ok(cats) => (
+            StatusCode::OK,
+            Json(ApiResponse {
+                success: true,
+                data: Some(cats),
+                message: "Transaction categories retrieved successfully".to_string(),
+            }),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ApiResponse {
+                success: false,
+                data: None,
+                message: format!("Failed to retrieve transaction categories: {}", e),
+            }),
+        ),
+    }
+}

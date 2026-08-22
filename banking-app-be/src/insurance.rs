@@ -32,3 +32,10 @@ pub async fn create_claim(State(_pool): State<DbPool>, Path(_policy_id): Path<i6
 pub async fn update_claim(State(_pool): State<DbPool>, Path(_id): Path<i64>, Json(_p): Json<serde_json::Value>) -> impl IntoResponse {
     (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
 }
+
+pub async fn file_claim(State(pool): State<DbPool>, policy_id: Path<i64>, payload: Json<serde_json::Value>) -> impl IntoResponse {
+    create_claim(State(pool), policy_id, payload).await
+}
+pub async fn get_insurance_summary(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
+    (StatusCode::OK, Json(ApiResponse::<serde_json::Value> { success: true, data: Some(serde_json::json!({"active_policies": 0, "open_claims": 0, "total_coverage": "0"})), message: "Insurance summary".to_string() }))
+}

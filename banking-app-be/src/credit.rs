@@ -20,3 +20,13 @@ pub async fn add_credit_score(State(_pool): State<DbPool>, _headers: axum::http:
 pub async fn get_credit_factors(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
     (StatusCode::OK, Json(ApiResponse::<Vec<()>> { success: true, data: Some(vec![]), message: "Credit factors endpoint".to_string() }))
 }
+
+pub async fn get_score_history(State(pool): State<DbPool>, headers: axum::http::HeaderMap) -> impl IntoResponse {
+    get_credit_history(State(pool), headers).await
+}
+pub async fn get_score_factors(State(pool): State<DbPool>, headers: axum::http::HeaderMap) -> impl IntoResponse {
+    get_credit_factors(State(pool), headers).await
+}
+pub async fn refresh_score(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
+    (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
+}

@@ -32,3 +32,13 @@ pub async fn get_payoff_calculator(State(_pool): State<DbPool>, _headers: axum::
 pub async fn get_debt_summary(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
     (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
 }
+
+pub async fn make_payment(State(pool): State<DbPool>, id: Path<i64>, payload: Json<serde_json::Value>) -> impl IntoResponse {
+    record_payment(State(pool), id, payload).await
+}
+pub async fn get_payment_history(State(_pool): State<DbPool>, Path(_id): Path<i64>) -> impl IntoResponse {
+    (StatusCode::OK, Json(ApiResponse::<Vec<()>> { success: true, data: Some(vec![]), message: "Payment history endpoint".to_string() }))
+}
+pub async fn get_payoff_plan(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap) -> impl IntoResponse {
+    (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
+}

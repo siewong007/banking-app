@@ -14,7 +14,7 @@ pub type DbConnection = PooledConnection<ConnectionManager<PgConnection>>;
 pub fn run_migrations(pool: &DbPool) -> Result<(), Box<dyn std::error::Error>> {
     println!("🔄 Running database migrations...");
 
-    let conn = pool.get()?;
+    let mut conn = pool.get()?;
 
     // Create migrations tracking table if it doesn't exist
     diesel::sql_query(
@@ -22,13 +22,13 @@ pub fn run_migrations(pool: &DbPool) -> Result<(), Box<dyn std::error::Error>> {
             version VARCHAR(50) PRIMARY KEY,
             run_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )"
-    ).execute(&conn)?;
+    ).execute(&mut conn)?;
 
     // Get list of already run migrations
     let run_migrations: Vec<String> = diesel::sql_query(
         "SELECT version FROM __diesel_schema_migrations ORDER BY version"
     )
-    .load::<MigrationVersion>(&conn)?
+    .load::<MigrationVersion>(&mut conn)?
     .into_iter()
     .map(|m| m.version)
     .collect();
@@ -94,7 +94,7 @@ pub fn run_migrations(pool: &DbPool) -> Result<(), Box<dyn std::error::Error>> {
         // Record that this migration was run
         diesel::sql_query(
             format!("INSERT INTO __diesel_schema_migrations (version) VALUES ('{}')", migration_version)
-        ).execute(&conn)?;
+        ).execute(&mut conn)?;
 
         migrations_run += 1;
     }

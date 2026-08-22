@@ -29,3 +29,7 @@ pub async fn get_preferences(State(_pool): State<DbPool>, _headers: axum::http::
 pub async fn update_preferences(State(_pool): State<DbPool>, _headers: axum::http::HeaderMap, Json(_p): Json<serde_json::Value>) -> impl IntoResponse {
     (StatusCode::NOT_IMPLEMENTED, Json(ApiResponse::<()> { success: false, data: None, message: "Not implemented".to_string() }))
 }
+
+pub async fn mark_read(State(pool): State<DbPool>, Path(id): Path<i64>) -> impl IntoResponse {
+    mark_as_read(State(pool), Path(id)).await
+}
