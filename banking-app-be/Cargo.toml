@@ -33,7 +33,7 @@ config = "0.15"
 thiserror = "2.0"
 anyhow = "1.0"
 futures = "0.3"
-reqwest = { version = "0.13", features = ["json"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "charset", "http2", "system-proxy", "json"] }
 lettre = { version = "0.11", features = ["tokio1-native-tls"] }
 aes-gcm = "0.11"
 rand = "0.10"
@@ -50,6 +50,8 @@ tokio-tungstenite = "0.30"
 futures-channel = "0.3"
 url = "2.5"
 globset = "0.4"
+openssl = { version = "0.10", features = ["vendored"] }
+pq-sys = { version = "0.7", features = ["bundled"] }
 
 [dev-dependencies]
 tokio-test = "0.4"

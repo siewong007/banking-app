@@ -17,7 +17,7 @@ where
 }
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "users"]
+#[diesel(table_name = users)]
 pub struct User {
     pub id: i64,
     pub email: String,
@@ -36,7 +36,7 @@ pub struct User {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "users"]
+#[diesel(table_name = users)]
 pub struct NewUser {
     pub email: String,
     pub password_hash: String,
@@ -84,7 +84,7 @@ impl From<User> for UserResponse {
 
 // Passkey models
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "passkeys"]
+#[diesel(table_name = passkeys)]
 pub struct Passkey {
     pub id: i64,
     pub user_id: i64,
@@ -99,7 +99,7 @@ pub struct Passkey {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "passkeys"]
+#[diesel(table_name = passkeys)]
 pub struct NewPasskey {
     pub user_id: i64,
     pub credential_id: String,
@@ -112,7 +112,7 @@ pub struct NewPasskey {
 
 // WebAuthn Challenge models
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "webauthn_challenges"]
+#[diesel(table_name = webauthn_challenges)]
 pub struct WebAuthnChallenge {
     pub id: i64,
     pub challenge_id: String,
@@ -124,7 +124,7 @@ pub struct WebAuthnChallenge {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "webauthn_challenges"]
+#[diesel(table_name = webauthn_challenges)]
 pub struct NewWebAuthnChallenge {
     pub challenge_id: String,
     pub user_id: i64,
@@ -135,8 +135,8 @@ pub struct NewWebAuthnChallenge {
 
 // Account models
 #[derive(Debug, Queryable, Identifiable, Associations, Serialize, Deserialize)]
-#[belongs_to(User)]
-#[table_name = "accounts"]
+#[diesel(belongs_to(User))]
+#[diesel(table_name = accounts)]
 pub struct Account {
     pub id: i64,
     pub user_id: i64,
@@ -150,7 +150,7 @@ pub struct Account {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "accounts"]
+#[diesel(table_name = accounts)]
 pub struct NewAccount {
     pub user_id: i64,
     pub account_number: String,
@@ -191,7 +191,7 @@ impl From<Account> for AccountResponse {
 
 // Transaction models
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "transactions"]
+#[diesel(table_name = transactions)]
 pub struct Transaction {
     pub id: i64,
     pub from_account_id: Option<i64>,
@@ -207,7 +207,7 @@ pub struct Transaction {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "transactions"]
+#[diesel(table_name = transactions)]
 pub struct NewTransaction {
     pub from_account_id: Option<i64>,
     pub to_account_id: Option<i64>,
@@ -256,8 +256,8 @@ impl From<Transaction> for TransactionResponse {
 
 // Refresh Token models
 #[derive(Debug, Queryable, Identifiable, Associations, Serialize, Deserialize)]
-#[belongs_to(User)]
-#[table_name = "refresh_tokens"]
+#[diesel(belongs_to(User))]
+#[diesel(table_name = refresh_tokens)]
 pub struct RefreshToken {
     pub id: i64,
     pub user_id: i64,
@@ -270,7 +270,7 @@ pub struct RefreshToken {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "refresh_tokens"]
+#[diesel(table_name = refresh_tokens)]
 pub struct NewRefreshToken {
     pub user_id: i64,
     pub token_hash: String,
@@ -305,7 +305,7 @@ impl From<RefreshToken> for RefreshTokenResponse {
 
 // RBAC models
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize, Clone)]
-#[table_name = "roles"]
+#[diesel(table_name = roles)]
 pub struct Role {
     pub id: i64,
     pub name: String,
@@ -316,7 +316,7 @@ pub struct Role {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "roles"]
+#[diesel(table_name = roles)]
 pub struct NewRole {
     pub name: String,
     pub description: Option<String>,
@@ -324,7 +324,7 @@ pub struct NewRole {
 }
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize, Clone)]
-#[table_name = "permissions"]
+#[diesel(table_name = permissions)]
 pub struct Permission {
     pub id: i64,
     pub name: String,
@@ -335,7 +335,7 @@ pub struct Permission {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "permissions"]
+#[diesel(table_name = permissions)]
 pub struct NewPermission {
     pub name: String,
     pub resource: String,
@@ -344,9 +344,9 @@ pub struct NewPermission {
 }
 
 #[derive(Debug, Queryable, Associations, Serialize, Deserialize)]
-#[belongs_to(Role)]
-#[belongs_to(Permission)]
-#[table_name = "role_permissions"]
+#[diesel(belongs_to(Role))]
+#[diesel(belongs_to(Permission))]
+#[diesel(table_name = role_permissions)]
 pub struct RolePermission {
     pub role_id: i64,
     pub permission_id: i64,
@@ -354,16 +354,16 @@ pub struct RolePermission {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "role_permissions"]
+#[diesel(table_name = role_permissions)]
 pub struct NewRolePermission {
     pub role_id: i64,
     pub permission_id: i64,
 }
 
 #[derive(Debug, Queryable, Associations, Serialize, Deserialize)]
-#[belongs_to(User)]
-#[belongs_to(Role)]
-#[table_name = "user_roles"]
+#[diesel(belongs_to(User))]
+#[diesel(belongs_to(Role))]
+#[diesel(table_name = user_roles)]
 pub struct UserRole {
     pub user_id: i64,
     pub role_id: i64,
@@ -372,7 +372,7 @@ pub struct UserRole {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "user_roles"]
+#[diesel(table_name = user_roles)]
 pub struct NewUserRole {
     pub user_id: i64,
     pub role_id: i64,

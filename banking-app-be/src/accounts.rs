@@ -173,7 +173,7 @@ pub async fn create_account(
 
 // Update account
 #[derive(Debug, Deserialize, AsChangeset)]
-#[table_name = "accounts"]
+#[diesel(table_name = accounts)]
 pub struct UpdateAccountRequest {
     pub is_active: Option<bool>,
 }
@@ -198,7 +198,7 @@ pub async fn update_account(
     let user_id = &claims.sub;
 
     // Get current account
-    let current_account = accounts::table
+    let _current_account = accounts::table
         .find(account_id)
         .filter(accounts::user_id.eq(user_id))
         .first::<Account>(&mut conn)
@@ -286,7 +286,7 @@ pub async fn delete_account(
         ));
     }
 
-    let old_values = serde_json::json!({
+    let _old_values = serde_json::json!({
         "account_number": current_account.account_number,
         "account_type": current_account.account_type,
         "currency": current_account.currency,

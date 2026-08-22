@@ -118,7 +118,7 @@ pub async fn update_user_profile(
     })?;
 
     // Validate user exists
-    let existing_user = users::table
+    let _existing_user = users::table
         .find(&claims.sub)
         .first::<User>(&mut conn)
         .map_err(|_| {

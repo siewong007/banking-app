@@ -15,9 +15,9 @@ use std::str::FromStr;
 use crate::db::DbPool;
 use crate::finance_models::{
     FinancialGoal, NewFinancialGoal, FinancialGoalResponse,
-    GoalMilestone, NewGoalMilestone,
+    GoalMilestone,
     GoalContribution, NewGoalContribution,
-    SavingsRule, NewSavingsRule,
+    SavingsRule,
 };
 use crate::schema::{financial_goals, goal_milestones, goal_contributions, savings_rules};
 
@@ -578,7 +578,7 @@ pub async fn get_savings_rules(
 // Create savings rule
 pub async fn create_savings_rule(
     State(_pool): State<DbPool>,
-    headers: axum::http::HeaderMap,
+    _headers: axum::http::HeaderMap,
     Json(_payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
     (

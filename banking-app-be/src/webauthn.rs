@@ -144,7 +144,7 @@ pub struct PasskeyListItem {
 pub async fn register_start(
     AuthUser(claims): AuthUser,
     State(pool): State<DbPool>,
-    Json(req): Json<RegisterStartRequest>,
+    Json(_req): Json<RegisterStartRequest>,
 ) -> Result<Json<ApiResponse<ChallengeResponse<CreationChallengeResponse>>>, (StatusCode, Json<ApiResponse<()>>)> {
     let mut conn = pool.get().map_err(|e| {
         (

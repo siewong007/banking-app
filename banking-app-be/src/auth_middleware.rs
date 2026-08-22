@@ -4,9 +4,8 @@ use axum::{
     body::Body,
     extract::FromRequestParts,
     http::{request::Parts, Request, StatusCode},
-    middleware::{from_fn, Next},
+    middleware::Next,
     response::Response,
-    Extension,
     Json,
 };
 use serde::Serialize;

@@ -5,7 +5,6 @@ use serde::{Deserialize, Deserializer, Serialize};
 use bigdecimal::BigDecimal;
 use std::str::FromStr;
 use diesel::prelude::*;
-use diesel::sql_types::Jsonb;
 
 use crate::schema::{
     expense_categories, transaction_categories, merchant_mappings, budgets, budget_periods,
@@ -44,7 +43,7 @@ where
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize, Clone)]
-#[table_name = "expense_categories"]
+#[diesel(table_name = expense_categories)]
 pub struct ExpenseCategory {
     pub id: i64,
     pub user_id: Option<i64>,
@@ -59,7 +58,7 @@ pub struct ExpenseCategory {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "expense_categories"]
+#[diesel(table_name = expense_categories)]
 pub struct NewExpenseCategory {
     pub user_id: Option<i64>,
     pub name: String,
@@ -71,7 +70,7 @@ pub struct NewExpenseCategory {
 }
 
 #[derive(Debug, AsChangeset, Deserialize)]
-#[table_name = "expense_categories"]
+#[diesel(table_name = expense_categories)]
 pub struct UpdateExpenseCategory {
     pub name: Option<String>,
     pub parent_category_id: Option<i64>,
@@ -116,7 +115,7 @@ impl From<ExpenseCategory> for ExpenseCategoryResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "transaction_categories"]
+#[diesel(table_name = transaction_categories)]
 pub struct TransactionCategory {
     pub id: i64,
     pub transaction_id: i64,
@@ -128,7 +127,7 @@ pub struct TransactionCategory {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "transaction_categories"]
+#[diesel(table_name = transaction_categories)]
 pub struct NewTransactionCategory {
     pub transaction_id: i64,
     pub category_id: i64,
@@ -143,7 +142,7 @@ pub struct NewTransactionCategory {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "merchant_mappings"]
+#[diesel(table_name = merchant_mappings)]
 pub struct MerchantMapping {
     pub id: i64,
     pub user_id: Option<i64>,
@@ -156,7 +155,7 @@ pub struct MerchantMapping {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "merchant_mappings"]
+#[diesel(table_name = merchant_mappings)]
 pub struct NewMerchantMapping {
     pub user_id: Option<i64>,
     pub merchant_name: String,
@@ -170,7 +169,7 @@ pub struct NewMerchantMapping {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "budgets"]
+#[diesel(table_name = budgets)]
 pub struct Budget {
     pub id: i64,
     pub user_id: i64,
@@ -189,7 +188,7 @@ pub struct Budget {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "budgets"]
+#[diesel(table_name = budgets)]
 pub struct NewBudget {
     pub user_id: i64,
     pub category_id: Option<i64>,
@@ -205,7 +204,7 @@ pub struct NewBudget {
 }
 
 #[derive(Debug, AsChangeset, Deserialize)]
-#[table_name = "budgets"]
+#[diesel(table_name = budgets)]
 pub struct UpdateBudget {
     pub category_id: Option<i64>,
     pub name: Option<String>,
@@ -247,7 +246,7 @@ pub struct BudgetResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "budget_periods"]
+#[diesel(table_name = budget_periods)]
 pub struct BudgetPeriod {
     pub id: i64,
     pub budget_id: i64,
@@ -262,7 +261,7 @@ pub struct BudgetPeriod {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "budget_periods"]
+#[diesel(table_name = budget_periods)]
 pub struct NewBudgetPeriod {
     pub budget_id: i64,
     pub period_start: NaiveDate,
@@ -278,7 +277,7 @@ pub struct NewBudgetPeriod {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "bills"]
+#[diesel(table_name = bills)]
 pub struct Bill {
     pub id: i64,
     pub user_id: i64,
@@ -301,7 +300,7 @@ pub struct Bill {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "bills"]
+#[diesel(table_name = bills)]
 pub struct NewBill {
     pub user_id: i64,
     pub account_id: Option<i64>,
@@ -321,7 +320,7 @@ pub struct NewBill {
 }
 
 #[derive(Debug, AsChangeset, Deserialize)]
-#[table_name = "bills"]
+#[diesel(table_name = bills)]
 pub struct UpdateBill {
     pub payee_name: Option<String>,
     pub category_id: Option<i64>,
@@ -367,7 +366,7 @@ pub struct BillResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "bill_payments"]
+#[diesel(table_name = bill_payments)]
 pub struct BillPayment {
     pub id: i64,
     pub bill_id: i64,
@@ -385,7 +384,7 @@ pub struct BillPayment {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "bill_payments"]
+#[diesel(table_name = bill_payments)]
 pub struct NewBillPayment {
     pub bill_id: i64,
     pub transaction_id: Option<i64>,
@@ -406,7 +405,7 @@ pub struct NewBillPayment {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "recurring_transactions"]
+#[diesel(table_name = recurring_transactions)]
 pub struct RecurringTransaction {
     pub id: i64,
     pub user_id: i64,
@@ -428,7 +427,7 @@ pub struct RecurringTransaction {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "recurring_transactions"]
+#[diesel(table_name = recurring_transactions)]
 pub struct NewRecurringTransaction {
     pub user_id: i64,
     pub from_account_id: Option<i64>,
@@ -450,7 +449,7 @@ pub struct NewRecurringTransaction {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "financial_goals"]
+#[diesel(table_name = financial_goals)]
 pub struct FinancialGoal {
     pub id: i64,
     pub user_id: i64,
@@ -471,7 +470,7 @@ pub struct FinancialGoal {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "financial_goals"]
+#[diesel(table_name = financial_goals)]
 pub struct NewFinancialGoal {
     pub user_id: i64,
     pub account_id: Option<i64>,
@@ -488,7 +487,7 @@ pub struct NewFinancialGoal {
 }
 
 #[derive(Debug, AsChangeset, Deserialize)]
-#[table_name = "financial_goals"]
+#[diesel(table_name = financial_goals)]
 pub struct UpdateFinancialGoal {
     pub name: Option<String>,
     pub description: Option<String>,
@@ -530,7 +529,7 @@ pub struct FinancialGoalResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "goal_milestones"]
+#[diesel(table_name = goal_milestones)]
 pub struct GoalMilestone {
     pub id: i64,
     pub goal_id: i64,
@@ -544,7 +543,7 @@ pub struct GoalMilestone {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "goal_milestones"]
+#[diesel(table_name = goal_milestones)]
 pub struct NewGoalMilestone {
     pub goal_id: i64,
     pub name: String,
@@ -560,7 +559,7 @@ pub struct NewGoalMilestone {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "savings_rules"]
+#[diesel(table_name = savings_rules)]
 pub struct SavingsRule {
     pub id: i64,
     pub user_id: i64,
@@ -580,7 +579,7 @@ pub struct SavingsRule {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "savings_rules"]
+#[diesel(table_name = savings_rules)]
 pub struct NewSavingsRule {
     pub user_id: i64,
     pub goal_id: Option<i64>,
@@ -604,7 +603,7 @@ pub struct NewSavingsRule {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "goal_contributions"]
+#[diesel(table_name = goal_contributions)]
 pub struct GoalContribution {
     pub id: i64,
     pub goal_id: i64,
@@ -617,7 +616,7 @@ pub struct GoalContribution {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "goal_contributions"]
+#[diesel(table_name = goal_contributions)]
 pub struct NewGoalContribution {
     pub goal_id: i64,
     pub transaction_id: Option<i64>,
@@ -633,7 +632,7 @@ pub struct NewGoalContribution {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "debts"]
+#[diesel(table_name = debts)]
 pub struct Debt {
     pub id: i64,
     pub user_id: i64,
@@ -655,7 +654,7 @@ pub struct Debt {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "debts"]
+#[diesel(table_name = debts)]
 pub struct NewDebt {
     pub user_id: i64,
     pub account_id: Option<i64>,
@@ -703,7 +702,7 @@ pub struct DebtResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "debt_payments"]
+#[diesel(table_name = debt_payments)]
 pub struct DebtPayment {
     pub id: i64,
     pub debt_id: i64,
@@ -719,7 +718,7 @@ pub struct DebtPayment {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "debt_payments"]
+#[diesel(table_name = debt_payments)]
 pub struct NewDebtPayment {
     pub debt_id: i64,
     pub transaction_id: Option<i64>,
@@ -742,7 +741,7 @@ pub struct NewDebtPayment {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "user_assets"]
+#[diesel(table_name = user_assets)]
 pub struct UserAsset {
     pub id: i64,
     pub user_id: i64,
@@ -761,7 +760,7 @@ pub struct UserAsset {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "user_assets"]
+#[diesel(table_name = user_assets)]
 pub struct NewUserAsset {
     pub user_id: i64,
     pub asset_type: String,
@@ -782,7 +781,7 @@ pub struct NewUserAsset {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "user_liabilities"]
+#[diesel(table_name = user_liabilities)]
 pub struct UserLiability {
     pub id: i64,
     pub user_id: i64,
@@ -798,7 +797,7 @@ pub struct UserLiability {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "user_liabilities"]
+#[diesel(table_name = user_liabilities)]
 pub struct NewUserLiability {
     pub user_id: i64,
     pub liability_type: String,
@@ -815,7 +814,7 @@ pub struct NewUserLiability {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "net_worth_snapshots"]
+#[diesel(table_name = net_worth_snapshots)]
 pub struct NetWorthSnapshot {
     pub id: i64,
     pub user_id: i64,
@@ -829,7 +828,7 @@ pub struct NetWorthSnapshot {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "net_worth_snapshots"]
+#[diesel(table_name = net_worth_snapshots)]
 pub struct NewNetWorthSnapshot {
     pub user_id: i64,
     pub snapshot_date: NaiveDate,
@@ -869,7 +868,7 @@ pub struct NetWorthHistoryPoint {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "notification_preferences"]
+#[diesel(table_name = notification_preferences)]
 pub struct NotificationPreference {
     pub id: i64,
     pub user_id: i64,
@@ -884,7 +883,7 @@ pub struct NotificationPreference {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "notification_preferences"]
+#[diesel(table_name = notification_preferences)]
 pub struct NewNotificationPreference {
     pub user_id: i64,
     pub notification_type: String,
@@ -897,7 +896,7 @@ pub struct NewNotificationPreference {
 }
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "notifications"]
+#[diesel(table_name = notifications)]
 pub struct Notification {
     pub id: i64,
     pub user_id: i64,
@@ -916,7 +915,7 @@ pub struct Notification {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "notifications"]
+#[diesel(table_name = notifications)]
 pub struct NewNotification {
     pub user_id: i64,
     pub notification_type: String,
@@ -932,7 +931,7 @@ pub struct NewNotification {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "subscriptions"]
+#[diesel(table_name = subscriptions)]
 pub struct Subscription {
     pub id: i64,
     pub user_id: i64,
@@ -956,7 +955,7 @@ pub struct Subscription {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "subscriptions"]
+#[diesel(table_name = subscriptions)]
 pub struct NewSubscription {
     pub user_id: i64,
     pub account_id: Option<i64>,
@@ -998,7 +997,7 @@ pub struct SubscriptionResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "investment_assets"]
+#[diesel(table_name = investment_assets)]
 pub struct InvestmentAsset {
     pub id: i64,
     pub user_id: i64,
@@ -1017,7 +1016,7 @@ pub struct InvestmentAsset {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "investment_assets"]
+#[diesel(table_name = investment_assets)]
 pub struct NewInvestmentAsset {
     pub user_id: i64,
     pub account_id: i64,
@@ -1040,7 +1039,7 @@ pub struct NewInvestmentAsset {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "dividends"]
+#[diesel(table_name = dividends)]
 pub struct Dividend {
     pub id: i64,
     pub asset_id: i64,
@@ -1058,7 +1057,7 @@ pub struct Dividend {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "dividends"]
+#[diesel(table_name = dividends)]
 pub struct NewDividend {
     pub asset_id: i64,
     pub user_id: i64,
@@ -1081,7 +1080,7 @@ pub struct NewDividend {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "asset_allocation_targets"]
+#[diesel(table_name = asset_allocation_targets)]
 pub struct AssetAllocationTarget {
     pub id: i64,
     pub user_id: i64,
@@ -1094,7 +1093,7 @@ pub struct AssetAllocationTarget {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "asset_allocation_targets"]
+#[diesel(table_name = asset_allocation_targets)]
 pub struct NewAssetAllocationTarget {
     pub user_id: i64,
     pub asset_class: String,
@@ -1110,7 +1109,7 @@ pub struct NewAssetAllocationTarget {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "financial_events"]
+#[diesel(table_name = financial_events)]
 pub struct FinancialEvent {
     pub id: i64,
     pub user_id: i64,
@@ -1134,7 +1133,7 @@ pub struct FinancialEvent {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "financial_events"]
+#[diesel(table_name = financial_events)]
 pub struct NewFinancialEvent {
     pub user_id: i64,
     pub event_type: String,
@@ -1159,7 +1158,7 @@ pub struct NewFinancialEvent {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "tax_categories"]
+#[diesel(table_name = tax_categories)]
 pub struct TaxCategory {
     pub id: i64,
     pub user_id: Option<i64>,
@@ -1174,7 +1173,7 @@ pub struct TaxCategory {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "tax_categories"]
+#[diesel(table_name = tax_categories)]
 pub struct NewTaxCategory {
     pub user_id: Option<i64>,
     pub name: String,
@@ -1191,7 +1190,7 @@ pub struct NewTaxCategory {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "tax_deductions"]
+#[diesel(table_name = tax_deductions)]
 pub struct TaxDeduction {
     pub id: i64,
     pub user_id: i64,
@@ -1206,7 +1205,7 @@ pub struct TaxDeduction {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "tax_deductions"]
+#[diesel(table_name = tax_deductions)]
 pub struct NewTaxDeduction {
     pub user_id: i64,
     pub tax_year: i32,
@@ -1223,7 +1222,7 @@ pub struct NewTaxDeduction {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "credit_scores"]
+#[diesel(table_name = credit_scores)]
 pub struct CreditScore {
     pub id: i64,
     pub user_id: i64,
@@ -1238,7 +1237,7 @@ pub struct CreditScore {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "credit_scores"]
+#[diesel(table_name = credit_scores)]
 pub struct NewCreditScore {
     pub user_id: i64,
     pub score: i32,
@@ -1269,7 +1268,7 @@ pub struct CreditScoreResponse {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "insurance_policies"]
+#[diesel(table_name = insurance_policies)]
 pub struct InsurancePolicy {
     pub id: i64,
     pub user_id: i64,
@@ -1294,7 +1293,7 @@ pub struct InsurancePolicy {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "insurance_policies"]
+#[diesel(table_name = insurance_policies)]
 pub struct NewInsurancePolicy {
     pub user_id: i64,
     pub policy_type: String,
@@ -1322,7 +1321,7 @@ pub struct NewInsurancePolicy {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "insurance_claims"]
+#[diesel(table_name = insurance_claims)]
 pub struct InsuranceClaim {
     pub id: i64,
     pub policy_id: i64,
@@ -1343,7 +1342,7 @@ pub struct InsuranceClaim {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "insurance_claims"]
+#[diesel(table_name = insurance_claims)]
 pub struct NewInsuranceClaim {
     pub policy_id: i64,
     pub claim_number: Option<String>,
@@ -1368,7 +1367,7 @@ pub struct NewInsuranceClaim {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "documents"]
+#[diesel(table_name = documents)]
 pub struct Document {
     pub id: i64,
     pub user_id: i64,
@@ -1390,7 +1389,7 @@ pub struct Document {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "documents"]
+#[diesel(table_name = documents)]
 pub struct NewDocument {
     pub user_id: i64,
     pub document_type: String,
@@ -1412,7 +1411,7 @@ pub struct NewDocument {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "exchange_rates"]
+#[diesel(table_name = exchange_rates)]
 pub struct ExchangeRate {
     pub id: i64,
     pub base_currency: String,
@@ -1424,7 +1423,7 @@ pub struct ExchangeRate {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "exchange_rates"]
+#[diesel(table_name = exchange_rates)]
 pub struct NewExchangeRate {
     pub base_currency: String,
     pub target_currency: String,
@@ -1438,7 +1437,7 @@ pub struct NewExchangeRate {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "income_sources"]
+#[diesel(table_name = income_sources)]
 pub struct IncomeSource {
     pub id: i64,
     pub user_id: i64,
@@ -1459,7 +1458,7 @@ pub struct IncomeSource {
 }
 
 #[derive(Debug, Insertable, Deserialize)]
-#[table_name = "income_sources"]
+#[diesel(table_name = income_sources)]
 pub struct NewIncomeSource {
     pub user_id: i64,
     pub account_id: Option<i64>,
@@ -1482,7 +1481,7 @@ pub struct NewIncomeSource {
 // ============================================================================
 
 #[derive(Debug, Queryable, Identifiable, Serialize, Deserialize)]
-#[table_name = "financial_health_scores"]
+#[diesel(table_name = financial_health_scores)]
 pub struct FinancialHealthScore {
     pub id: i64,
     pub user_id: i64,
@@ -1496,7 +1495,7 @@ pub struct FinancialHealthScore {
 }
 
 #[derive(Debug, Insertable)]
-#[table_name = "financial_health_scores"]
+#[diesel(table_name = financial_health_scores)]
 pub struct NewFinancialHealthScore {
     pub user_id: i64,
     pub score: i32,

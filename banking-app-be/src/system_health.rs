@@ -4,7 +4,7 @@
 use axum::{extract::State, http::StatusCode, response::Json, Extension};
 use chrono::{DateTime, Utc};
 use diesel::prelude::*;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::time::SystemTime;
 
 use crate::{db::DbPool, jwt::Claims, schema::*};
@@ -165,7 +165,7 @@ pub async fn get_enhanced_system_health(
         .unwrap_or(0);
 
     // Component health checks
-    let mut components = vec![
+    let components = vec![
         ComponentHealth {
             name: "Database".to_string(),
             status: db_status.clone(),

@@ -15,7 +15,7 @@ use std::str::FromStr;
 use crate::db::DbPool;
 use crate::finance_models::{
     Budget, NewBudget, UpdateBudget, BudgetResponse,
-    BudgetPeriod, NewBudgetPeriod,
+    BudgetPeriod,
     ExpenseCategory,
 };
 use crate::schema::{budgets, budget_periods, expense_categories, transaction_categories, transactions};

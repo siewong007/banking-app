@@ -12,7 +12,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use crate::{
-    auth_middleware::AuthUser,
     db::DbPool,
     jwt::Claims,
     models::*,
@@ -281,7 +280,7 @@ pub async fn update_user(
         .first(&mut conn)
         .map_err(|e| (StatusCode::NOT_FOUND, format!("User not found: {}", e)))?;
 
-    let old_values = serde_json::json!({
+    let _old_values = serde_json::json!({
         "first_name": old_user.first_name,
         "last_name": old_user.last_name,
         "phone": old_user.phone,
@@ -340,7 +339,7 @@ pub async fn update_user(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Create new_values for audit log
-    let new_values = serde_json::json!({
+    let _new_values = serde_json::json!({
         "first_name": final_user.first_name,
         "last_name": final_user.last_name,
         "phone": final_user.phone,
@@ -381,7 +380,7 @@ pub async fn delete_user(
         .first(&mut conn)
         .map_err(|e| (StatusCode::NOT_FOUND, format!("User not found: {}", e)))?;
 
-    let old_values = serde_json::json!({
+    let _old_values = serde_json::json!({
         "email": deleted_user.email,
         "first_name": deleted_user.first_name,
         "last_name": deleted_user.last_name,
@@ -623,7 +622,7 @@ pub async fn assign_role(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get role name for audit log
-    let role: Role = roles::table
+    let _role: Role = roles::table
         .find(&req.role_id)
         .first(&mut conn)
         .map_err(|e| (StatusCode::NOT_FOUND, format!("Role not found: {}", e)))?;
@@ -667,7 +666,7 @@ pub async fn remove_role(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     // Get role name for audit log before deletion
-    let role: Role = roles::table
+    let _role: Role = roles::table
         .find(&req.role_id)
         .first(&mut conn)
         .map_err(|e| (StatusCode::NOT_FOUND, format!("Role not found: {}", e)))?;

@@ -14,9 +14,9 @@ use std::str::FromStr;
 
 use crate::db::DbPool;
 use crate::finance_models::{
-    Bill, NewBill, UpdateBill, BillResponse,
+    Bill, NewBill, BillResponse,
     BillPayment, NewBillPayment,
-    RecurringTransaction, NewRecurringTransaction,
+    RecurringTransaction,
     ExpenseCategory,
 };
 use crate::schema::{bills, bill_payments, recurring_transactions, expense_categories};
@@ -309,7 +309,7 @@ pub async fn create_bill(
 pub async fn update_bill(
     State(pool): State<DbPool>,
     Path(id): Path<i64>,
-    Json(payload): Json<serde_json::Value>,
+    Json(_payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
     let mut conn = match pool.get() {
         Ok(conn) => conn,
@@ -545,9 +545,9 @@ pub async fn get_recurring_transactions(
 
 // Create recurring transaction
 pub async fn create_recurring_transaction(
-    State(pool): State<DbPool>,
-    headers: axum::http::HeaderMap,
-    Json(payload): Json<serde_json::Value>,
+    State(_pool): State<DbPool>,
+    _headers: axum::http::HeaderMap,
+    Json(_payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
     (
         StatusCode::NOT_IMPLEMENTED,

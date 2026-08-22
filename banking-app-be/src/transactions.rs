@@ -341,7 +341,7 @@ pub async fn create_transaction(
 
 // Update transaction (only for pending transactions)
 #[derive(Debug, Deserialize, AsChangeset)]
-#[table_name = "transactions"]
+#[diesel(table_name = transactions)]
 pub struct UpdateTransactionRequest {
     pub status: Option<String>,
     pub description: Option<String>,
@@ -393,7 +393,7 @@ pub async fn update_transaction(
             )
         })?;
 
-    let old_values = serde_json::json!({
+    let _old_values = serde_json::json!({
         "status": current_transaction.status,
         "description": current_transaction.description,
     });

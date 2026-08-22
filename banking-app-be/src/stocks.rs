@@ -12,7 +12,7 @@ use std::str::FromStr;
 
 use crate::websocket::WsState;
 use crate::auth_middleware::AuthUser;
-use crate::schema::{accounts, stock_holdings, stock_transactions, transactions};
+use crate::schema::{accounts, stock_holdings, stock_transactions};
 use crate::db::DbPool;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -432,7 +432,7 @@ pub async fn buy_stock(
             .first(conn)
             .optional()?;
 
-        let holding_id = if let Some((id, existing_qty, existing_avg, existing_total)) = existing_holding {
+        let holding_id = if let Some((id, existing_qty, _existing_avg, existing_total)) = existing_holding {
             // Update existing holding
             let new_quantity = &existing_qty + &quantity_bd;
             let new_total_invested = &existing_total + &total_cost;

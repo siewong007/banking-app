@@ -110,7 +110,7 @@ pub fn run_migrations(pool: &DbPool) -> Result<(), Box<dyn std::error::Error>> {
 
 #[derive(QueryableByName)]
 struct MigrationVersion {
-    #[sql_type = "diesel::sql_types::Text"]
+    #[diesel(sql_type = diesel::sql_types::Text)]
     version: String,
 }
 
