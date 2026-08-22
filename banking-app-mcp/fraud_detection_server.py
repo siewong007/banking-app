@@ -8,16 +8,11 @@ This server provides:
 4. Anomaly detection with ML models
 """
 
-import asyncio
-import json
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 from collections import defaultdict
-import hashlib
 
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent, ImageContent, EmbeddedResource
+from mcp.server.mcpserver import MCPServer
 import numpy as np
 from sklearn.ensemble import IsolationForest
 
@@ -297,197 +292,91 @@ class FraudDetectionEngine:
         }
 
 
-# Initialize MCP Server
-app = Server("banking-fraud-detection")
+mcp = MCPServer("banking-fraud-detection", version="0.1.0")
 fraud_engine = FraudDetectionEngine()
 
 
-@app.list_tools()
-async def list_tools() -> list[Tool]:
-    """List available fraud detection tools"""
-    return [
-        Tool(
-            name="analyze_transaction",
-            description="Analyze a transaction for fraud risk with contextual AI adjustments. Returns fraud score (0-100), risk level, and detailed risk factors.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "amount": {"type": "number", "description": "Transaction amount"},
-                    "transaction_type": {
-                        "type": "string",
-                        "enum": ["deposit", "withdrawal", "transfer", "payment"],
-                        "description": "Type of transaction"
-                    },
-                    "timestamp": {"type": "string", "description": "Transaction timestamp (ISO format)"},
-                    "location": {"type": "string", "description": "Transaction location (optional)"},
-                    "merchant_category": {"type": "string", "description": "Merchant category (optional)"},
-                    "device_id": {"type": "string", "description": "Device ID hash (optional)"}
-                },
-                "required": ["user_id", "amount", "transaction_type", "timestamp"]
-            }
-        ),
-        Tool(
-            name="update_user_profile",
-            description="Update user's fraud profile with completed transaction data. Use this after a transaction is processed.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "amount": {"type": "number", "description": "Transaction amount"},
-                    "transaction_type": {"type": "string", "description": "Type of transaction"},
-                    "timestamp": {"type": "string", "description": "Transaction timestamp (ISO format)"},
-                    "location": {"type": "string", "description": "Transaction location (optional)"},
-                    "device_id": {"type": "string", "description": "Device ID hash (optional)"},
-                    "fraud_confirmed": {"type": "boolean", "description": "Whether fraud was confirmed", "default": False}
-                },
-                "required": ["user_id", "amount", "transaction_type", "timestamp"]
-            }
-        ),
-        Tool(
-            name="get_user_fraud_insights",
-            description="Get fraud insights and recommendations for a specific user based on their transaction history and patterns.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"}
-                },
-                "required": ["user_id"]
-            }
-        ),
-        Tool(
-            name="batch_analyze_transactions",
-            description="Analyze multiple transactions in batch for fraud detection. Returns results for all transactions.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "transactions": {
-                        "type": "array",
-                        "description": "Array of transactions to analyze",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "user_id": {"type": "string"},
-                                "amount": {"type": "number"},
-                                "transaction_type": {"type": "string"},
-                                "timestamp": {"type": "string"},
-                                "location": {"type": "string"},
-                                "merchant_category": {"type": "string"},
-                                "device_id": {"type": "string"}
-                            },
-                            "required": ["user_id", "amount", "transaction_type", "timestamp"]
-                        }
-                    }
-                },
-                "required": ["transactions"]
-            }
-        )
-    ]
+def _parse_timestamp(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-@app.call_tool()
-async def call_tool(name: str, arguments: Any) -> list[TextContent]:
-    """Handle tool calls"""
+@mcp.tool()
+def analyze_transaction(
+    user_id: str,
+    amount: float,
+    transaction_type: str,
+    timestamp: str,
+    location: Optional[str] = None,
+    merchant_category: Optional[str] = None,
+    device_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Analyze a transaction for fraud risk with contextual AI adjustments.
 
-    if name == "analyze_transaction":
-        user_id = arguments["user_id"]
-        amount = float(arguments["amount"])
-        transaction_type = arguments["transaction_type"]
-        timestamp = datetime.fromisoformat(arguments["timestamp"].replace('Z', '+00:00'))
-        location = arguments.get("location")
-        merchant_category = arguments.get("merchant_category")
-        device_id = arguments.get("device_id")
+    Returns fraud score (0-100), risk level, and detailed risk factors.
+    """
+    return fraud_engine.calculate_fraud_score(
+        user_id=user_id,
+        amount=float(amount),
+        transaction_type=transaction_type,
+        timestamp=_parse_timestamp(timestamp),
+        location=location,
+        merchant_category=merchant_category,
+        device_id=device_id,
+    )
 
-        result = fraud_engine.calculate_fraud_score(
-            user_id=user_id,
-            amount=amount,
-            transaction_type=transaction_type,
-            timestamp=timestamp,
-            location=location,
-            merchant_category=merchant_category,
-            device_id=device_id
-        )
 
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2)
-        )]
+@mcp.tool()
+def update_user_profile(
+    user_id: str,
+    amount: float,
+    transaction_type: str,
+    timestamp: str,
+    location: Optional[str] = None,
+    device_id: Optional[str] = None,
+    fraud_confirmed: bool = False,
+) -> Dict[str, Any]:
+    """Update a user's fraud profile with a completed transaction."""
+    parsed = _parse_timestamp(timestamp)
+    fraud_engine.update_user_profile(
+        user_id=user_id,
+        amount=float(amount),
+        timestamp=parsed,
+        transaction_type=transaction_type,
+        location=location,
+        device_id=device_id,
+        fraud_confirmed=fraud_confirmed,
+    )
+    return {
+        "status": "success",
+        "message": f"User profile updated for {user_id}",
+        "total_transactions": len(fraud_engine.user_profiles[user_id]["transaction_history"]),
+    }
 
-    elif name == "update_user_profile":
-        user_id = arguments["user_id"]
-        amount = float(arguments["amount"])
-        transaction_type = arguments["transaction_type"]
-        timestamp = datetime.fromisoformat(arguments["timestamp"].replace('Z', '+00:00'))
-        location = arguments.get("location")
-        device_id = arguments.get("device_id")
-        fraud_confirmed = arguments.get("fraud_confirmed", False)
 
-        fraud_engine.update_user_profile(
-            user_id=user_id,
-            amount=amount,
-            timestamp=timestamp,
-            transaction_type=transaction_type,
-            location=location,
-            device_id=device_id,
-            fraud_confirmed=fraud_confirmed
-        )
+@mcp.tool()
+def get_user_fraud_insights(user_id: str) -> Dict[str, Any]:
+    """Get fraud insights and recommendations for a user."""
+    return fraud_engine.get_fraud_insights(user_id)
 
-        return [TextContent(
-            type="text",
-            text=json.dumps({
-                "status": "success",
-                "message": f"User profile updated for {user_id}",
-                "total_transactions": len(fraud_engine.user_profiles[user_id]['transaction_history'])
-            }, indent=2)
-        )]
 
-    elif name == "get_user_fraud_insights":
-        user_id = arguments["user_id"]
-        insights = fraud_engine.get_fraud_insights(user_id)
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(insights, indent=2)
-        )]
-
-    elif name == "batch_analyze_transactions":
-        transactions = arguments["transactions"]
-        results = []
-
-        for txn in transactions:
-            timestamp = datetime.fromisoformat(txn["timestamp"].replace('Z', '+00:00'))
-            result = fraud_engine.calculate_fraud_score(
+@mcp.tool()
+def batch_analyze_transactions(transactions: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Analyze multiple transactions in batch for fraud detection."""
+    results = []
+    for txn in transactions:
+        results.append(
+            fraud_engine.calculate_fraud_score(
                 user_id=txn["user_id"],
                 amount=float(txn["amount"]),
                 transaction_type=txn["transaction_type"],
-                timestamp=timestamp,
+                timestamp=_parse_timestamp(txn["timestamp"]),
                 location=txn.get("location"),
                 merchant_category=txn.get("merchant_category"),
-                device_id=txn.get("device_id")
+                device_id=txn.get("device_id"),
             )
-            results.append(result)
-
-        return [TextContent(
-            type="text",
-            text=json.dumps({
-                "total_analyzed": len(results),
-                "results": results
-            }, indent=2)
-        )]
-
-    else:
-        raise ValueError(f"Unknown tool: {name}")
-
-
-async def main():
-    """Run the MCP server"""
-    async with stdio_server() as (read_stream, write_stream):
-        await app.run(
-            read_stream,
-            write_stream,
-            app.create_initialization_options()
         )
+    return {"total_analyzed": len(results), "results": results}
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    mcp.run()

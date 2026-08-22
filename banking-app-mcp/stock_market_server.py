@@ -15,8 +15,6 @@ Features:
 - Technical indicators
 """
 
-import asyncio
-import json
 import sys
 import logging
 from datetime import datetime, timedelta
@@ -32,13 +30,11 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 try:
-    from mcp.server import Server
-    from mcp.types import Tool, TextContent
-    import mcp.server.stdio
+    from mcp.server.mcpserver import MCPServer
     import requests
 except ImportError as e:
     logger.error(f"Failed to import required modules: {e}")
-    logger.error("Please install: pip install mcp requests")
+    logger.error("Please install: pip install -r requirements.txt")
     sys.exit(1)
 
 
@@ -313,140 +309,45 @@ class StockMarketDataEngine:
         ]
 
 
-# Initialize MCP Server
-app = Server("stock-market-data")
+mcp = MCPServer("stock-market-data", version="0.1.0")
 engine = StockMarketDataEngine()
 
 
-@app.list_tools()
-async def list_tools() -> list[Tool]:
-    """List available MCP tools"""
-    return [
-        Tool(
-            name="get_stock_quote",
-            description="Get real-time stock quote for a symbol. Returns price, change, volume, and other metrics.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "symbol": {
-                        "type": "string",
-                        "description": "Stock symbol (e.g., AAPL, GOOGL, MSFT)"
-                    }
-                },
-                "required": ["symbol"]
-            }
-        ),
-        Tool(
-            name="get_multiple_quotes",
-            description="Get real-time quotes for multiple stock symbols at once",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "symbols": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "List of stock symbols"
-                    }
-                },
-                "required": ["symbols"]
-            }
-        ),
-        Tool(
-            name="get_market_overview",
-            description="Get overview of major market indices (S&P 500, NASDAQ, DOW) and sector performance",
-            inputSchema={
-                "type": "object",
-                "properties": {}
-            }
-        ),
-        Tool(
-            name="search_stocks",
-            description="Search for stocks by symbol or company name",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query (symbol or company name)"
-                    }
-                },
-                "required": ["query"]
-            }
-        )
-    ]
+@mcp.tool()
+def get_stock_quote(symbol: str) -> Dict[str, Any]:
+    """Get a real-time stock quote. Returns price, change, volume, and other metrics."""
+    symbol = (symbol or "").upper()
+    if not symbol:
+        raise ValueError("Symbol is required")
+    return engine.get_real_time_quote(symbol)
 
 
-@app.call_tool()
-async def call_tool(name: str, arguments: dict) -> list[TextContent]:
-    """Handle MCP tool calls"""
-
-    try:
-        if name == "get_stock_quote":
-            symbol = arguments.get("symbol", "").upper()
-            if not symbol:
-                raise ValueError("Symbol is required")
-
-            result = engine.get_real_time_quote(symbol)
-            return [TextContent(
-                type="text",
-                text=json.dumps(result, indent=2)
-            )]
-
-        elif name == "get_multiple_quotes":
-            symbols = arguments.get("symbols", [])
-            if not symbols:
-                raise ValueError("Symbols list is required")
-
-            results = engine.get_multiple_quotes(symbols)
-            return [TextContent(
-                type="text",
-                text=json.dumps(results, indent=2)
-            )]
-
-        elif name == "get_market_overview":
-            result = engine.get_market_overview()
-            return [TextContent(
-                type="text",
-                text=json.dumps(result, indent=2)
-            )]
-
-        elif name == "search_stocks":
-            query = arguments.get("query", "")
-            if not query:
-                raise ValueError("Query is required")
-
-            results = engine.search_stocks(query)
-            return [TextContent(
-                type="text",
-                text=json.dumps(results, indent=2)
-            )]
-
-        else:
-            raise ValueError(f"Unknown tool: {name}")
-
-    except Exception as e:
-        logger.error(f"Error in tool {name}: {e}")
-        return [TextContent(
-            type="text",
-            text=json.dumps({
-                "error": str(e),
-                "tool": name
-            })
-        )]
+@mcp.tool()
+def get_multiple_quotes(symbols: List[str]) -> Any:
+    """Get real-time quotes for multiple stock symbols."""
+    if not symbols:
+        raise ValueError("Symbols list is required")
+    return engine.get_multiple_quotes(symbols)
 
 
-async def main():
-    """Run the MCP server"""
-    logger.info("Starting Stock Market MCP Server...")
-    logger.info(f"Alpha Vantage API Key: {'Set' if engine.alpha_vantage_key != 'demo' else 'Using demo key'}")
+@mcp.tool()
+def get_market_overview() -> Dict[str, Any]:
+    """Get an overview of major market indices and sector performance."""
+    return engine.get_market_overview()
 
-    async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
-        await app.run(
-            read_stream,
-            write_stream,
-            app.create_initialization_options()
-        )
+
+@mcp.tool()
+def search_stocks(query: str) -> Any:
+    """Search for stocks by symbol or company name."""
+    if not query:
+        raise ValueError("Query is required")
+    return engine.search_stocks(query)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    logger.info("Starting Stock Market MCP Server...")
+    logger.info(
+        "Alpha Vantage API Key: %s",
+        "Set" if engine.alpha_vantage_key != "demo" else "Using demo key",
+    )
+    mcp.run()

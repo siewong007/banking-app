@@ -9,16 +9,12 @@ This server provides:
 5. Investment suggestions based on behavior
 """
 
-import asyncio
-import json
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 from collections import defaultdict
 import calendar
 
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent
+from mcp.server.mcpserver import MCPServer
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
@@ -403,196 +399,81 @@ class InsightsAnalyticsEngine:
         }
 
 
-# Initialize MCP Server
-app = Server("banking-insights-analytics")
+mcp = MCPServer("banking-insights-analytics", version="0.1.0")
 insights_engine = InsightsAnalyticsEngine()
 
 
-@app.list_tools()
-async def list_tools() -> list[Tool]:
-    """List available insights and analytics tools"""
-    return [
-        Tool(
-            name="analyze_spending_patterns",
-            description="Analyze user's spending patterns and generate personalized insights, predictions, and recommendations for financial improvement.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "transactions": {
-                        "type": "array",
-                        "description": "List of user transactions",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "amount": {"type": "number"},
-                                "type": {"type": "string"},
-                                "category": {"type": "string"},
-                                "timestamp": {"type": "string"}
-                            }
-                        }
-                    },
-                    "current_balance": {"type": "number", "description": "Current account balance"}
-                },
-                "required": ["user_id", "transactions", "current_balance"]
-            }
-        ),
-        Tool(
-            name="generate_personalized_advice",
-            description="Generate personalized financial advice based on user profile, age, income level, and financial goals.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "age": {"type": "number", "description": "User's age (optional)"},
-                    "income_level": {
-                        "type": "string",
-                        "enum": ["low", "medium", "high"],
-                        "description": "Income level (optional)"
-                    },
-                    "financial_goals": {
-                        "type": "array",
-                        "description": "List of financial goals (optional)",
-                        "items": {"type": "string"}
-                    }
-                },
-                "required": ["user_id"]
-            }
-        ),
-        Tool(
-            name="predict_future_balance",
-            description="Predict future account balance based on historical spending and income patterns. Shows month-by-month projections.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "current_balance": {"type": "number", "description": "Current account balance"},
-                    "months_ahead": {
-                        "type": "number",
-                        "description": "Number of months to predict (default: 6)",
-                        "default": 6
-                    }
-                },
-                "required": ["user_id", "current_balance"]
-            }
-        ),
-        Tool(
-            name="get_savings_opportunities",
-            description="Identify specific opportunities to save money based on spending patterns and suggest actionable steps.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "user_id": {"type": "string", "description": "User ID"},
-                    "spending_data": {
-                        "type": "object",
-                        "description": "Category-wise spending data",
-                        "additionalProperties": {"type": "number"}
-                    }
-                },
-                "required": ["user_id", "spending_data"]
-            }
-        )
-    ]
+@mcp.tool()
+def analyze_spending_patterns(
+    user_id: str,
+    transactions: List[Dict[str, Any]],
+    current_balance: float,
+) -> Dict[str, Any]:
+    """Analyze spending patterns and generate insights, predictions, and recommendations."""
+    return insights_engine.analyze_spending_patterns(
+        user_id=user_id,
+        transactions=transactions,
+        current_balance=float(current_balance),
+    )
 
 
-@app.call_tool()
-async def call_tool(name: str, arguments: Any) -> list[TextContent]:
-    """Handle tool calls"""
-
-    if name == "analyze_spending_patterns":
-        user_id = arguments["user_id"]
-        transactions = arguments["transactions"]
-        current_balance = float(arguments["current_balance"])
-
-        result = insights_engine.analyze_spending_patterns(
-            user_id=user_id,
-            transactions=transactions,
-            current_balance=current_balance
-        )
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2)
-        )]
-
-    elif name == "generate_personalized_advice":
-        user_id = arguments["user_id"]
-        age = arguments.get("age")
-        income_level = arguments.get("income_level")
-        financial_goals = arguments.get("financial_goals", [])
-
-        result = insights_engine.generate_personalized_advice(
-            user_id=user_id,
-            age=age,
-            income_level=income_level,
-            financial_goals=financial_goals
-        )
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2)
-        )]
-
-    elif name == "predict_future_balance":
-        user_id = arguments["user_id"]
-        current_balance = float(arguments["current_balance"])
-        months_ahead = arguments.get("months_ahead", 6)
-
-        result = insights_engine.predict_future_balance(
-            user_id=user_id,
-            current_balance=current_balance,
-            months_ahead=months_ahead
-        )
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2)
-        )]
-
-    elif name == "get_savings_opportunities":
-        user_id = arguments["user_id"]
-        spending_data = arguments["spending_data"]
-
-        opportunities = []
-        total_spending = sum(spending_data.values())
-
-        for category, amount in spending_data.items():
-            percentage = (amount / total_spending) * 100 if total_spending > 0 else 0
-
-            if percentage > 20:
-                opportunities.append({
-                    'category': category,
-                    'current_spending': round(amount, 2),
-                    'percentage_of_total': round(percentage, 1),
-                    'potential_savings': round(amount * 0.2, 2),
-                    'recommendation': f'Reduce {category} spending by 20%',
-                    'impact': 'high'
-                })
-
-        result = {
-            'user_id': user_id,
-            'total_potential_savings': round(sum(opp['potential_savings'] for opp in opportunities), 2),
-            'opportunities': sorted(opportunities, key=lambda x: x['potential_savings'], reverse=True)
-        }
-
-        return [TextContent(
-            type="text",
-            text=json.dumps(result, indent=2)
-        )]
-
-    else:
-        raise ValueError(f"Unknown tool: {name}")
+@mcp.tool()
+def generate_personalized_advice(
+    user_id: str,
+    age: Optional[float] = None,
+    income_level: Optional[str] = None,
+    financial_goals: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Generate personalized financial advice from profile, age, income, and goals."""
+    return insights_engine.generate_personalized_advice(
+        user_id=user_id,
+        age=age,
+        income_level=income_level,
+        financial_goals=financial_goals or [],
+    )
 
 
-async def main():
-    """Run the MCP server"""
-    async with stdio_server() as (read_stream, write_stream):
-        await app.run(
-            read_stream,
-            write_stream,
-            app.create_initialization_options()
-        )
+@mcp.tool()
+def predict_future_balance(
+    user_id: str,
+    current_balance: float,
+    months_ahead: int = 6,
+) -> Dict[str, Any]:
+    """Predict future account balance from historical spending and income."""
+    return insights_engine.predict_future_balance(
+        user_id=user_id,
+        current_balance=float(current_balance),
+        months_ahead=int(months_ahead),
+    )
+
+
+@mcp.tool()
+def get_savings_opportunities(
+    user_id: str,
+    spending_data: Dict[str, float],
+) -> Dict[str, Any]:
+    """Identify opportunities to save based on category spending."""
+    opportunities = []
+    total_spending = sum(spending_data.values())
+
+    for category, amount in spending_data.items():
+        percentage = (amount / total_spending) * 100 if total_spending > 0 else 0
+        if percentage > 20:
+            opportunities.append({
+                "category": category,
+                "current_spending": round(amount, 2),
+                "percentage_of_total": round(percentage, 1),
+                "potential_savings": round(amount * 0.2, 2),
+                "recommendation": f"Reduce {category} spending by 20%",
+                "impact": "high",
+            })
+
+    return {
+        "user_id": user_id,
+        "total_potential_savings": round(sum(opp["potential_savings"] for opp in opportunities), 2),
+        "opportunities": sorted(opportunities, key=lambda x: x["potential_savings"], reverse=True),
+    }
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    mcp.run()

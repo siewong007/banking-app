@@ -13,50 +13,41 @@ A modern React-based frontend for the Banking System, providing user-friendly ac
 
 ## 🏗️ Architecture
 
-- **Framework**: React 19 with React Router v7
-- **State Management**: TanStack Query for server state
+- **Framework**: React 19, React Router 7, Vite 8
+- **HTTP**: ky
 - **Authentication**: Context-based auth management
 - **Real-time**: React Context for WebSocket connections
 - **Styling**: Pure CSS with modular components
+- **Tests**: Vitest + Testing Library
 
-## 🐳 Quick Start with Docker
+## 🐳 Quick Start
 
-### Development Setup
+The backend must be running on http://localhost:8080.
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd banking-system-fe
-   ```
+```bash
+cd banking-app-fe
+npm install
+npm run dev
+```
 
-2. **Start the development server**
-   ```bash
-   npm start
-   ```
-
-3. **Access the application**
-   - Frontend: http://localhost:3000
-   - Backend API: http://localhost:8080 (proxied)
+- Frontend: http://localhost:3000
+- `/api` is proxied to http://localhost:8080
 
 ### Production Build
 
-1. **Build the application**
-   ```bash
-   npm run build
-   ```
+```bash
+npm run build
+npm run preview
+```
 
-2. **Serve static files**
-   ```bash
-   npm install -g serve
-   serve -s build
-   ```
+Vite writes the production bundle to `dist/`.
 
 ## ⚡ Available Scripts
 
-- `npm start` - Start development server
-- `npm test` - Run test suite
-- `npm run build` - Create production build
-- `npm run eject` - Eject from Create React App (not recommended)
+- `npm run dev` - Start the Vite development server on port 3000
+- `npm test` - Run Vitest once
+- `npm run build` - Create a production build in `dist/`
+- `npm run preview` - Serve the production build locally
 
 ## 🔐 Authentication Features
 

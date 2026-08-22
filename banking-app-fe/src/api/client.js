@@ -16,7 +16,7 @@ function getErrorType(status) {
 }
 
 // Base URL for API
-const BASE_URL = process.env.REACT_APP_API_URL || '/api/v1';
+const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 // Create ky instance with default configuration
 const apiClient = ky.create({

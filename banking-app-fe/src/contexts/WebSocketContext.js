@@ -102,7 +102,7 @@ export const WebSocketProvider = ({ children }) => {
 
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const host = window.location.host;
-      const baseWsUrl = process.env.REACT_APP_WS_URL || `${protocol}//${host}/api/v1/ws`;
+      const baseWsUrl = import.meta.env.VITE_WS_URL || `${protocol}//${host}/api/v1/ws`;
       const wsUrl = `${baseWsUrl}?token=${encodeURIComponent(token)}`;
       console.log('[WebSocket] Connecting to WebSocket:', baseWsUrl);
       console.log('[WebSocket] Full WebSocket URL:', wsUrl.substring(0, wsUrl.indexOf('?token=')) + '?token=***');

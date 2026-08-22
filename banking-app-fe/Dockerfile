@@ -1,5 +1,5 @@
 # Multi-stage build for React frontend with WASM support
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -9,7 +9,9 @@ COPY package*.json ./
 # Install all dependencies (including dev dependencies for build)
 RUN npm install
 
-# Copy source code
+# Copy Vite entrypoint, config, and source code
+COPY index.html ./
+COPY vite.config.js ./
 COPY public ./public
 COPY src ./src
 
@@ -21,10 +23,10 @@ ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN npm run build
 
 # Production stage with latest stable Nginx
-FROM nginx:1.28.0-alpine
+FROM nginx:1.30-alpine
 
-# Copy built files from builder
-COPY --from=builder /app/build /usr/share/nginx/html
+# Copy built files from builder (Vite outputs to dist/)
+COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Copy custom Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf

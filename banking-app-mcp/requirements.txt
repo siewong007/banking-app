@@ -1,0 +1,4 @@
+mcp>=2.0.0,<3
+numpy>=2.0.0
+scikit-learn>=1.6.0
+requests>=2.32.0

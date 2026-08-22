@@ -57,10 +57,12 @@ This directory contains Model Context Protocol (MCP) servers for the banking sys
 
 ## Installation
 
+Requires Python 3.10+.
+
 ```bash
-cd banking-system-mcp
-python3 -m venv venv
-source venv/bin/activate
+cd banking-app-mcp
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -86,13 +88,13 @@ Add to your Claude Desktop MCP settings (`~/Library/Application Support/Claude/c
     "banking-fraud-detection": {
       "command": "python",
       "args": [
-        "/Users/goaltosuceed/Documents/Personal Projects/banking-system-mcp/fraud_detection_server.py"
+        "/absolute/path/to/banking-app/banking-app-mcp/fraud_detection_server.py"
       ]
     },
     "banking-insights-analytics": {
       "command": "python",
       "args": [
-        "/Users/goaltosuceed/Documents/Personal Projects/banking-system-mcp/insights_analytics_server.py"
+        "/absolute/path/to/banking-app/banking-app-mcp/insights_analytics_server.py"
       ]
     }
   }

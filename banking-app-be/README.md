@@ -178,7 +178,7 @@ cargo build --release
 ## 🛠️ Development
 
 ### Prerequisites
-- Rust 1.75+
+- Rust 1.85+ (1.98 recommended)
 - Docker & Docker Compose
 - PostgreSQL (for local development)
 
