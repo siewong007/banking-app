@@ -101,7 +101,7 @@ server {
     server_name your-domain.com;
 
     location / {
-        root /path/to/banking-system-fe/build;
+        root /path/to/banking-app-fe/dist;
         index index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
@@ -118,7 +118,7 @@ server {
 
 ```dockerfile
 FROM nginx:alpine
-COPY build /usr/share/nginx/html
+COPY dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 ```
