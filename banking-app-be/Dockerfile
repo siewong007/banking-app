@@ -52,9 +52,10 @@ WORKDIR /app
 # Copy the built binary from builder
 COPY --from=builder /app/target/release/banking-system /app/banking-system
 
-# Copy configuration and templates
+# Copy configuration, templates, and migrations
 COPY --from=builder /app/config /app/config
 COPY --from=builder /app/templates /app/templates
+COPY --from=builder /app/migrations /app/migrations
 
 # Create necessary directories
 RUN mkdir -p /app/logs && \

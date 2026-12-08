@@ -335,7 +335,7 @@ async fn main() {
 
         // Currency routes
         .route("/exchange-rates", get(currency::get_exchange_rates))
-        .route("/exchange-rates/:base/{target}", get(currency::get_rate))
+        .route("/exchange-rates/{base}/{target}", get(currency::get_rate))
         .route("/convert", post(currency::convert))
 
         // Income routes

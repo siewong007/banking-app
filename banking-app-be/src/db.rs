@@ -2,6 +2,7 @@
 
 use diesel::pg::PgConnection;
 use diesel::r2d2::{ConnectionManager, Pool, PooledConnection};
+use diesel::connection::{Connection as DieselConnection, SimpleConnection};
 use diesel::RunQueryDsl;
 use std::env;
 use std::fs;
@@ -66,35 +67,22 @@ pub fn run_migrations(pool: &DbPool) -> Result<(), Box<dyn std::error::Error>> {
 
         println!("  → Running migration: {}", file_name);
 
-        // Use psql to execute the migration file
-        // This handles multiple statements correctly
-        let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-        let status = std::process::Command::new("psql")
-            .arg(&database_url)
-            .arg("-f")
-            .arg(entry.path())
-            .arg("-v")
-            .arg("ON_ERROR_STOP=1")
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::piped())
-            .status();
+        // Execute the migration SQL directly over the connection.
+        // batch_execute handles multiple statements per file, and the
+        // transaction ensures a failed migration leaves no partial changes.
+        let sql = fs::read_to_string(entry.path())
+            .map_err(|e| format!("Failed to read migration {}: {}", file_name, e))?;
 
-        match status {
-            Ok(exit_status) if exit_status.success() => {
-                // Migration succeeded
-            }
-            Ok(exit_status) => {
-                return Err(format!("Migration failed with exit code: {}", exit_status).into());
-            }
-            Err(e) => {
-                return Err(format!("Failed to execute psql: {}", e).into());
-            }
-        }
-
-        // Record that this migration was run
-        diesel::sql_query(
-            format!("INSERT INTO __diesel_schema_migrations (version) VALUES ('{}')", migration_version)
-        ).execute(&mut conn)?;
+        conn.transaction::<_, Box<dyn std::error::Error>, _>(|c| {
+            c.batch_execute(&sql)?;
+            diesel::sql_query(format!(
+                "INSERT INTO __diesel_schema_migrations (version) VALUES ('{}')",
+                migration_version.replace('\'', "''")
+            ))
+            .execute(c)?;
+            Ok(())
+        })
+        .map_err(|e| format!("Migration {} failed: {}", file_name, e))?;
 
         migrations_run += 1;
     }
